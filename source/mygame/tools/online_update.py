@@ -1,5 +1,5 @@
 """Windows/Proton update worker. Run from a disposable copy of Updater.exe."""
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import ctypes
 import hashlib
 import json
@@ -62,14 +62,15 @@ def stage(archive, folder, version):
     names = set()
     seen = set()
     with zipfile.ZipFile(archive) as package:
-        if sum(i.file_size for i in package.infolist()) > LIMIT:
+        if len(package.infolist()) > 10000 or sum(i.file_size for i in package.infolist()) > LIMIT:
             raise ValueError("Oversized package")
         for entry in package.infolist():
             if entry.is_dir():
                 continue
             root, _, name = entry.filename.partition("/")
             parts = name.split("/")
-            if (root != PREFIX + version or any(not part or part.endswith((" ", ".")) or
+            if (root != PREFIX + version or any(not part or PureWindowsPath(part).is_reserved()
+                    or part.endswith((" ", ".")) or
                     ":" in part or "\\" in part or PurePosixPath(part).is_absolute() for part in parts)
                     or name.casefold() in seen):
                 raise ValueError("Unsafe or duplicate package path")

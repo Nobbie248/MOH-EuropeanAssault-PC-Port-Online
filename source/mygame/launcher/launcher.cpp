@@ -135,6 +135,12 @@ static std::vector<ws> SplitBy(const ws &s, wchar_t ch)
     }
     return v;
 }
+static ws SystemTar()
+{
+    wchar_t folder[MAX_PATH];
+    UINT n = GetSystemDirectoryW(folder, MAX_PATH);
+    return n && n < MAX_PATH ? ws(folder) + L"\\tar.exe" : ws();
+}
 static bool Exists(const ws &p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 static bool IsDir(const ws &p) { DWORD a = GetFileAttributesW(p.c_str()); return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY); }
 static ws EnvW(const wchar_t *n)
@@ -651,9 +657,13 @@ static std::string Sha256File(const ws &path)
     if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, NULL, 0) == 0 && BCryptCreateHash(alg, &hh, NULL, 0, NULL, 0, 0) == 0) {
         std::vector<uint8_t> buf(1 << 20);
         DWORD got;
-        while (ReadFile(f, buf.data(), (DWORD)buf.size(), &got, NULL) && got) BCryptHashData(hh, buf.data(), got, 0);
+        bool ok = true;
+        do {
+            ok = ReadFile(f, buf.data(), (DWORD)buf.size(), &got, NULL) &&
+                 (!got || BCryptHashData(hh, buf.data(), got, 0) == 0);
+        } while (ok && got);
         uint8_t dg[32];
-        if (BCryptFinishHash(hh, dg, 32, 0) == 0) {
+        if (ok && BCryptFinishHash(hh, dg, 32, 0) == 0) {
             char hex[65];
             for (int i = 0; i < 32; i++) sprintf(hex + i * 2, "%02x", dg[i]);
             res = hex;
@@ -1412,7 +1422,7 @@ static void DoBackup()
     STARTUPINFOW si = { sizeof si };
     PROCESS_INFORMATION pi;
     std::vector<wchar_t> buf(cmd.begin(), cmd.end()); buf.push_back(0);
-    if (CreateProcessW(NULL, buf.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+    if (CreateProcessW(SystemTar().c_str(), buf.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
         WaitForSingleObject(pi.hProcess, 120000);
         DWORD code = 1; GetExitCodeProcess(pi.hProcess, &code);
         CloseHandle(pi.hProcess); CloseHandle(pi.hThread);
@@ -1551,7 +1561,7 @@ static bool BuildReportZip(const ws &zip)
     ws cmd = L"tar.exe -a -c -f \"" + zip + L"\" -C \"" + stage.substr(0, stage.size() - 1) + L"\" .";
     STARTUPINFOW si = { sizeof si };
     PROCESS_INFORMATION pi = {};
-    bool ran = CreateProcessW(NULL, &cmd[0], NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi) != 0;
+    bool ran = CreateProcessW(SystemTar().c_str(), &cmd[0], NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi) != 0;
     if (ran) { WaitForSingleObject(pi.hProcess, 60000); CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
     WIN32_FIND_DATAW fd;
     HANDLE h = FindFirstFileW((stage + L"*").c_str(), &fd);
@@ -1574,11 +1584,15 @@ static void ReportProblem()
     ws log = zipped ? zip : g_dir + L"play_log.txt";
     if (Exists(log)) {
         ws arg = L"/select,\"" + log + L"\"";
-        ShellExecuteW(NULL, L"open", L"explorer.exe", arg.c_str(), NULL, SW_SHOWNORMAL);
+        wchar_t win[MAX_PATH];
+        UINT n = GetWindowsDirectoryW(win, MAX_PATH);
+        if (n && n < MAX_PATH)
+            ShellExecuteW(NULL, L"open", (ws(win) + L"\\explorer.exe").c_str(), arg.c_str(), NULL, SW_SHOWNORMAL);
     }
     ws url = ReportUrl();
     if (url.size() >= 7 && url.compare(url.size() - 7, 7, L"/issues") == 0) url += L"/new";
-    ShellExecuteW(NULL, L"open", url.c_str(), NULL, NULL, SW_SHOWNORMAL);
+    if (url.rfind(L"https://github.com/", 0) == 0)
+        ShellExecuteW(NULL, L"open", url.c_str(), NULL, NULL, SW_SHOWNORMAL);
     if (ok) Toast(T(zipped ? L"report.zip" : L"report.copied"));
 }
 
@@ -1604,10 +1618,36 @@ static void DoAction(const ws &k)
 
 static ws ReportUrl() { Opt *o = OptByKey(L"report"); return o ? o->def : L"https://github.com/"; }
 
+// Portable packages bind their exact runtime to this launcher at build time.
+static bool VerifyRuntime(bool interactive, const ws *worker = nullptr)
+{
+#ifdef MOHEA_RELEASE_PINS
+    static const struct { const wchar_t *name; const char *digest; } pins[] = {
+#include "runtime_pins.inc"
+    };
+    for (const auto &pin : pins) {
+        if (worker && wcscmp(pin.name, L"launcher/Updater.exe")) continue;
+        if (Sha256File(worker ? *worker : g_dir + pin.name) != pin.digest) {
+            if (interactive) {
+                ws msg = ws(L"Missing or modified release file:\n") + pin.name +
+                    L"\n\nExtract the complete original ZIP again into a clean folder.";
+                MessageBoxW(g_hwnd, msg.c_str(), L"Release integrity check failed", MB_ICONERROR);
+            }
+            return false;
+        }
+    }
+    return true;
+#else
+    // A standalone developer build has no package to verify.
+    return interactive;
+#endif
+}
 static HANDLE g_setup;
 static void InstallUpdate()
 {
     if (g_update || g_setup || !g_updFound) return;
+    ws source = g_dir + L"launcher\\Updater.exe";
+    if (!VerifyRuntime(true, &source)) return;
     // The worker runs from a copy so the new release can replace Updater.exe.
     ws worker=UpdateFile(L".exe");
     ws args=L"\""+worker+L"\" "+g_updTag+L" "+std::to_wstring(GetCurrentProcessId());
@@ -1615,6 +1655,7 @@ static void InstallUpdate()
     PROCESS_INFORMATION pi={};
     DeleteFileW(UpdateFile(L".txt").c_str());
     if (!CopyFileW((g_dir+L"launcher\\Updater.exe").c_str(),worker.c_str(),TRUE) ||
+        !VerifyRuntime(true, &worker) ||
         !CreateProcessW(worker.c_str(),args.data(),NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,g_dir.c_str(),&si,&pi)) {
         MessageBoxW(g_hwnd,L"Extract the complete updater package into a writable game folder.",
                     L"Cannot start updater",MB_ICONERROR);
@@ -1635,6 +1676,7 @@ static bool OnlineMenusReady()
 static void PlayGame()
 {
     if (!g_ready || g_setup || g_update) return;
+    if (!VerifyRuntime(true)) return;
     const bool online=Exists(g_dir+L"launcher\\setup\\OnlineSetup.exe");
     if (online && g_ver!=1) {
         MessageBoxW(g_hwnd,L"This online alpha needs the USA Xbox release.",L"Online Alpha",MB_OK|MB_ICONWARNING);
@@ -1757,7 +1799,10 @@ static void Click(int idx)
     case K_KEYBOX: g_cap = h.a; g_capAdd = GetKeyState(VK_CONTROL) < 0; break;
     case K_PADBOX: PadStep(g_opts[h.a], h.b); break;
     case K_ACTION: DoAction(g_opts[h.a].key); break;
-    case K_LINK: ShellExecuteW(NULL, L"open", g_opts[h.a].def.c_str(), NULL, NULL, SW_SHOWNORMAL); break;
+    case K_LINK:
+        if (g_opts[h.a].def.rfind(L"https://", 0) == 0)
+            ShellExecuteW(NULL, L"open", g_opts[h.a].def.c_str(), NULL, NULL, SW_SHOWNORMAL);
+        break;
     }
 }
 
@@ -1918,7 +1963,10 @@ static LRESULT CALLBACK WndProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
             CloseHandle(g_setup);
             g_setup=NULL;
             if (!code && OnlineMenusReady()) PlayGame();
-            else MessageBoxW(hw,L"Check your extracted USA game files and available space. See online_setup_error.txt.",L"Online setup failed",MB_OK|MB_ICONERROR);
+            else MessageBoxW(hw,code==2 ?
+                L"Setup cannot write to this folder. Install in a writable games folder. Check Windows Security protection history." :
+                L"Check your extracted USA game files and available space. See online_setup_error.txt.",
+                L"Online setup failed",MB_OK|MB_ICONERROR);
             return 0;
         }
         if (wp == 7) { KillTimer(hw, 7); g_toast.clear(); InvalidateRect(hw, NULL, FALSE); }
@@ -1963,7 +2011,7 @@ static void Shots(const ws &dir)
     }
 }
 
-int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int)
+int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int)
 {
     typedef BOOL (WINAPI *SetCtx)(HANDLE);
     SetCtx sc = (SetCtx)GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext");
@@ -1973,6 +2021,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int)
     GetModuleFileNameW(NULL, exe, MAX_PATH);
     g_dir = exe;
     g_dir = g_dir.substr(0, g_dir.find_last_of(L'\\') + 1);
+    if (args && !wcscmp(args, L"--verify-install")) return VerifyRuntime(false) ? 0 : 2;
 
     ULONG_PTR tok;
     GdiplusStartupInput gi;

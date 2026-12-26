@@ -34,9 +34,8 @@ KNOWN ISSUES - 0.9.3-beta
 * Soldiers may freeze or respawn doubled when "Keep corpses" (experimental) is on.
 * Weapon mods: only magazine size is confirmed; damage, range, fire rate and max ammo are experimental. Sound replacement
   mods are untested end to end. DDS texture replacements: uncompressed, DXT1/3/5, BC4, BC5 and BC7 work; BC6H does not.
-* Multiplayer: local split-screen works. There is NO online / LAN play, NO bots and NO campaign co-op: the original
-  game has no network code and no bot AI, and the campaign is scripted for one player.
-* Windows SmartScreen / antivirus may warn about the unsigned executables (false positive).
+* Multiplayer supports local split-screen and experimental LAN and internet matches. Bots and campaign co-op are unavailable.
+* The executables are unsigned. Investigate antivirus warnings before proceeding.
 
 Report others here: https://github.com/boodyandmustafa-create/MOH-EuropeanAssault-PC-Port/issues
 Please attach play_log.txt (and play_log_prev.txt, crash.txt and crash.dmp if the game crashed).
@@ -46,4 +45,4 @@ Please attach play_log.txt (and play_log_prev.txt, crash.txt and crash.dmp if th
 crash.dmp و play_log.txt في GitHub Issues - إن صارت الأرض سوداء اضغط F2 وأرفق اللقطة واللوغ - 60 حتى 165 إطاراً تعمل جيداً على جهاز
 المطوّر، وقد تتقطع الأجهزة الأضعف و240 إطاراً - الأماكن الثقيلة قد تنزل مع المحرر والشاشة 21:9 وإضاءة السلاح العالية - Corpse fix
 مطفأ افتراضياً وقد يجمّد اللعبة - قنابل الأعداء على "منخفض" افتراضياً ويمكن إطفاؤها من F1 - عدد الأعداء x2-x5 ثقيل - الترجمة العربية
-تجريبية - اللعب الجماعي: شاشة مقسومة محلية فقط، لا أونلاين ولا بوتات ولا تعاون حملة - تحذيرات SmartScreen متوقعة.
+تجريبية - اللعب الجماعي متاح محلياً وعبر الشبكة، ولا توجد بوتات أو حملة تعاونية. تحقق من تحذيرات الحماية قبل المتابعة.
