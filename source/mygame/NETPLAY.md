@@ -1,16 +1,16 @@
-## Experimental LAN mode - protocol 19
+## Online multiplayer - protocol 19
 
 ### Connect from the game menu
 
 Use matching builds and USA data in separate folders. Graphics settings are local. For a same-PC test run Open-Menus.cmd and use Alt+Tab to switch windows.
 
-1. Select your profile, then **Online > LAN > Host > Host Game**. The game starts lan_server.exe in the background for this session. Keep it beside MOHEuropeanAssault.exe. No internet connection, directory service or router port forwarding is needed on a trusted LAN.
-2. Choose **Online > LAN > Join** on each other PC. Discovery shows the computer name, occupancy and ping. Use Left or Right to select a host and confirm **Join Game**. If broadcast is unavailable, type the host IPv4 address. Use 127.0.0.1 on the same PC. Set MOHEA_NAME before launch to override the computer name.
-3. With two or three people connected, select **Host Game** again to start setup. At four players setup starts automatically. The roster locks when setup begins. The host selects mode, rules and map after connection. Each joining player waits during setup. Each player chooses their character privately and confirms with R or A. Back cancels readiness. The host confirms again to start the countdown.
-4. During play, Escape or Start opens local settings while the match continues. Tab or controller Back (Select) toggles the match scoreboard. Press F7 to toggle a rematch vote. The host can press F8 for a rematch or F9 to return all players to game setup to select the next map. F10 disconnects. During a LAN or dedicated round, a disconnected guest can choose **Reconnect** or **Return to main menu**. Use F11 or Alt+Enter for fullscreen. Set MOHEA_WINDOWED=1 to start windowed.
+1. Select your profile, then **Online > LAN > Host Game > Start Game**. The game starts lan_server.exe in the background for this session. Keep it beside MOHEuropeanAssault.exe. No internet connection, directory service or router port forwarding is needed on a trusted LAN.
+2. Choose **Online > LAN > Join Game** on each other PC. Discovery shows the computer name, occupancy and ping. Use Left or Right to select a host and confirm **Connect**. If broadcast is unavailable, type the host IPv4 address. Use 127.0.0.1 on the same PC. Set MOHEA_NAME before launch to override the computer name.
+3. With two or three people connected, select **Start Game** again to start setup. At four players setup starts automatically. The roster locks when setup begins. The host selects mode, rules and map after connection. Each joining player waits during setup. Each player chooses their character privately and confirms with R or A. Back cancels readiness. The host confirms again to start the countdown.
+4. During play, Escape or Start opens local settings while the match continues. Tab or controller Back (Select) toggles the match scoreboard. Press F7 to toggle a rematch vote. The host can press F8 for a rematch or F9 to return all players to game setup to select the next map. F10 disconnects. During a LAN or Direct IP round, a disconnected guest can choose **Reconnect** or **Return to main menu**. Use F11 or Alt+Enter for fullscreen. Set MOHEA_WINDOWED=1 to start windowed.
 5. Single Player and Splitscreen remain offline options.
 
-Join remembers the last valid IPv4 address you typed in online.ini, separately for LAN and Dedicated. Type a new address to replace it, or use Left or Right to browse discovered games. Favorites stay separate.
+Join remembers the last valid IPv4 address you typed in online.ini, separately for LAN and Direct IP. Type a new address to replace it, or use Left or Right to browse discovered games. Favorites stay separate.
 
 On Final Statistics the host selects Continue or Play Again. The menu keeps running locally while waiting for the other players. A short press is queued until everyone reaches the results screen. Loading the next map still depends on each machine.
 
@@ -18,31 +18,31 @@ LAN menu games use UDP 27963 for discovery and ENet gameplay and TCP 27962 for f
 
 ### Online controls
 
-Use **Settings** on a Host or Join page. Choose Next Field, Save or Cancel with the menu controls. Tab cycles fields, Enter saves and Esc cancels. Type letters, digits, spaces, hyphens or underscores. The first character replaces the field. Backspace removes one character. Player and LAN server names persist in online.ini. Dedicated name and capacity persist in lan_server.ini. Menu password changes last for this connection only. A separately configured server password in lan_server.ini remains in effect on subsequent launches.
+Use **Settings** on a Host or Join page. Choose Next Field, Save or Cancel with the menu controls. Tab cycles fields, Enter saves and Esc cancels. Type letters, digits, spaces, hyphens or underscores. The first character replaces the field. Backspace removes one character. Player and LAN server names persist in online.ini. Direct IP server name and capacity persist in lan_server.ini. Menu password changes last for this connection only. A separately configured server password in lan_server.ini remains in effect on subsequent launches.
 
 | Screen | Controls |
 | --- | --- |
-| Browser | Left and Right scroll, F5 refreshes, F6 saves the current IPv4 address and F7 recalls it. LAN and Dedicated each have one saved address. |
+| Browser | Left and Right scroll, F5 refreshes, F6 saves the current IPv4 address and F7 recalls it. LAN and Direct IP each have one saved address. |
 | Character selection | F4 before moving replays the last saved directional selection for this player count. Check the selection before confirming. Different modes or initial selections can give a different character. |
-| Match | Press Tab or controller Back (Select) to open or close the scoreboard. It shows kills, deaths, score and timing. A and B mark teams when available. Dedicated timing includes the wait for other players. |
+| Match | Press Tab or controller Back (Select) to open or close the scoreboard. It shows kills, deaths, score and timing. A and B mark teams when available. Direct IP timing includes the wait for other players. |
 | Results | Tab shows final statistics. F5 and F6 cycle map votes with previews from the local loading archives and F7 toggles a rematch vote. The host makes the final choice in the game's map menu. |
 
-Use matching protocol 19 builds on all machines. The browser discovers local hosts and accepts direct IPv4 addresses. For optional directory discovery, open Dedicated > Join > Settings and enter a DNS hostname in Directory DNS. The browser queries up to 16 IPv4 addresses returned by that name on the dedicated discovery port. The administrator maintains the DNS records. No public list, port forwarding or NAT traversal is provided. Mode and map are chosen after the party fills.
+Use matching protocol 19 builds on all machines. The browser discovers local hosts and accepts direct IPv4 addresses. For optional directory discovery, open Direct IP > Join Game > Settings and enter a DNS hostname in Directory DNS. The browser queries up to 16 IPv4 addresses returned by that name on the dedicated discovery port. The administrator maintains the DNS records. No public list, port forwarding or NAT traversal is provided. Mode and map are chosen after the party fills.
 
 ### Independent simulation on Windows
 
-Place Start-Simulation.cmd, Start-Simulation.ps1, simulation.ini and lan_server.exe together. Place a complete game installation with a separate, initialized USA profile in the simulation subfolder. Set Players to 2, 3 or 4 in simulation.ini and keep Simulation=1. Run Start-Simulation.cmd, then join from each player PC using Dedicated > Join. Type stop in the server console to exit.
+Place Start-Simulation.cmd, Start-Simulation.ps1, simulation.ini and lan_server.exe together. Place a complete game installation with a separate, initialized USA profile in the simulation subfolder. Set Players to 2, 3 or 4 in simulation.ini and keep Simulation=1. Run Start-Simulation.cmd, then join from each player PC using Direct IP > Join Game. Type stop in the server console to exit.
 
 This launcher runs a hidden, muted game process on the server PC. It needs a GPU and connects locally on TCP 27964. It supplies actor positions, health, matching ammunition, grenade corrections and scores without occupying a player slot. The first player still operates the game setup. Pickups, explosion effects, destructibles and objectives can diverge. The server has no hit rewind or automatic playlist management.
 
-### Two to four players through a server
+### Direct IP hosting for two to four players
 
-For in-game hosting, put lan_server.exe and lan_server.ini beside the game. Choose **Online > Dedicated > Host > Start Server**. The game starts a background server for one session and connects locally with the configured password. The lobby defaults to four slots. With two or three players connected, wait for friends or select **Start Server** again to begin setup. A full lobby starts automatically. Back cancels the wait. Settings lets you set the server name, password and maximum players. The in-game limit uses MenuCapacity in lan_server.ini. Existing standalone Players=2 settings no longer force a two-person menu lobby.
+For in-game hosting, put lan_server.exe and lan_server.ini beside the game. Choose **Online > Direct IP > Host Game > Start Game**. The game starts a background server for one session and connects locally with the configured password. The lobby defaults to four slots. With two or three players connected, wait for friends or select **Start Game** again to begin setup. A full lobby starts automatically. Back cancels the wait. Settings lets you set the server name, password and maximum players. The in-game limit uses MenuCapacity in lan_server.ini. Existing standalone Players=2 settings no longer force a two-person menu lobby.
 
-For a persistent server running separately, follow these steps.
+### Dedicated Server (standalone)
 
 1. Put lan_server.exe, Start-Server.cmd and lan_server.ini together. Set Players to 2, 3 or 4, choose Name and optionally Password, then run Start-Server.cmd. The console accepts status, `kick 1` through `kick 4` and `stop`. Restart to apply configuration changes.
-2. On each PC choose **Online > Dedicated > Join** and select the server. Use Left and Right to browse or type the server IPv4 address. Automatic discovery is limited to the local network. The host picks the map and mode after the seats fill. A star indicates password protection. Alternatively launch Join-Server.cmd with its IPv4 address. The server shares UDP 27963 between discovery and reliable ENet gameplay. Clients try ENet first, then TCP 27962 if the UDP handshake times out. Seat recovery uses TCP 27962. Set MOHEA_TCP_ONLY=1 on a client to force TCP. Keep both ports available. Allow the relevant ports on the trusted private network only.
+2. On each PC choose **Online > Direct IP > Join Game** and select the server. Use Left and Right to browse or type the server IPv4 address, then select **Connect**. Automatic discovery is limited to the local network. The host picks the map and mode after the seats fill. A star indicates password protection. Alternatively launch Join-Server.cmd with its IPv4 address. The server shares UDP 27963 between discovery and reliable ENet gameplay. Clients try ENet first, then TCP 27962 if the UDP handshake times out. Seat recovery uses TCP 27962. Set MOHEA_TCP_ONLY=1 on a client to force TCP. Keep both ports available. Allow the relevant ports on the trusted private network only.
 3. Fill every configured seat. The first connected player sets up the match. Each PC uses its own profile, character selector and camera. The server sends a shared time step and collects inputs each tick, so the slowest PC limits the group. The elected player supplies actor corrections. This is the default relay mode.
 4. If a guest disconnects during play, the host can keep playing even when alone. The guest's seat receives neutral input. After a brief network interruption the game tries to reconnect automatically. If that fails, or the guest chooses **Leave server**, select **Reconnect** in the disconnected menu to reclaim the same seat. Keep the game open. The ticket is held in memory and only works for that match. **Return to main menu** gives up the local retry option. A fresh process cannot join mid-round. If the leader drops and at least two players remain, the next connected player takes over. A party with missing players ends when it leaves gameplay.
 
@@ -101,7 +101,7 @@ The game detects Wine and Proton at startup. With the 60 FPS setting, it uses th
 
 Check play_log.txt for `[PACE] Wine/Proton frame pacing enabled`. To compare against the previous timing path, use Steam launch options `RECOMP_PROTON_PACING=0 %command%`. Remove the option to restore automatic detection. Use `RECOMP_HITCH=1` only when collecting detailed stall diagnostics.
 
-## Dedicated menu timing
+## Direct IP menu timing
 
 Use matching client builds on all PCs and on the optional simulation worker. Setup and character menus poll for replies while continuing to run the local game loop. Direction and button presses are queued in order, then replayed as short presses. The host controls the map and rules. After every seat has loaded, the game consumes local input each frame. The relay orders input by step. Protocol 19 clients target 60 Hz during play and adjust the number of outstanding updates to the measured round trip and delivery rate (4 to 64). Remote movement uses a 17�50 ms interpolation buffer that adapts to packet arrival jitter. Trigger presses and releases are queued separately. Small position corrections are applied over several local frames. TCP and ENet replies are polled without blocking the render loop. During a stall the last remote input expires after 250 ms without a fresh update. Each player controls movement locally after accepting the initial spawn. Latency still delays remote actions and hit confirmation.
 
@@ -111,13 +111,13 @@ Update lan_server.exe as well as every game executable, including any separate s
 
 ENet clients size the input queue from link acknowledgements. Delivery rate is measured across at least eight updates so that one delayed packet followed by a burst does not immediately shrink the queue. The in-game ping display samples the transport RTT four times per second and smooths brief fluctuations. A TCP connection to the same PC at 127.0.0.1 has zero network hops and uses the minimum input window. Remote TCP uses Windows socket RTT when available and otherwise falls back to relay reply time. Only the display uses this extra smoothing.
 
-For dedicated matches, compare the periodic entries in play_log.txt. **Ping** estimates the connection to the relay. **Reply** includes time waiting for the other seats. **Max gap** is the longest interval without a complete update observed during the reporting period. A high gap with low ping can indicate a stalled peer, lost packet or local frame stall.
+For Direct IP matches, compare the periodic entries in play_log.txt. **Ping** estimates the connection to the relay. **Reply** includes time waiting for the other seats. **Max gap** is the longest interval without a complete update observed during the reporting period. A high gap with low ping can indicate a stalled peer, lost packet or local frame stall.
 
 ENet receivers flush acknowledgements immediately on both LAN and internet connections. When RTT is at least 60 ms and its variation reaches 12 ms, the sender enables redundancy for two seconds after the last noisy sample. An unacknowledged gameplay update aged 18 to 120 ms can ride in spare room on a later packet. After 50 ms the transport may send that single backup separately. It retains its original sequence number and normal retry timeout. This can increase bandwidth on noisy connections. The feature works with protocol 19. Update clients and relay for coverage in both directions.
 
 Run `python tests/bench_jitter.py` from source/mygame on Windows with GCC to test four local clients. The fourth connects through a loopback UDP proxy. The test progresses from fixed delay to variable delay and then adds packet loss. Output shows median, 95th percentile and maximum values in milliseconds for each phase. It exercises networking without rendering a game.
 
-In streamed LAN and Dedicated matches the host or simulation worker selects the spawn. Each player then moves using their own game physics. A living player never replays the host’s delayed position over current movement. Each death clears the movement history. The new life starts at the authority’s next live spawn.
+In streamed LAN and Direct IP matches the host or simulation worker selects the spawn. Each player then moves using their own game physics. A living player never replays the host’s delayed position over current movement. Each death clears the movement history. The new life starts at the authority’s next live spawn.
 
 Gameplay samples trigger transitions separately from button state. Each press stays visible to the guest controller for at least two frames and 20 ms. Local firing begins immediately. The relay sender waits one local sample to distinguish a tap from a held trigger and carries a completed tap in one command. A held trigger stays down until release or the 250 ms input timeout. Direct matches include a rolling press count in the round packet so a later snapshot can recover a missing tap. Weapon cooldowns, semi-automatic actions, reloads and projectile creation remain in the native simulation.
 
@@ -141,7 +141,7 @@ This correction is bounded to 700 ms of history. It skips stale samples, discont
 
 ### Direct bullet hits
 
-In streamed LAN and Dedicated matches the shooter's game reports direct player impacts for aimed shots and hip fire. The relay identifies the sender by seat. The host or simulation worker checks the victim's current life, report order, connected seats and damage bounds. It trusts the shooter’s contact without requiring a separate launch record. A modified client can fabricate hits with new serial numbers. It applies the contact through the game's multiplayer damage handler once, even if its own simulated bullet misses. The authority decides health, kills and score. Reports carry no guest addresses or replacement health totals.
+In streamed LAN and Direct IP matches the shooter's game reports direct player impacts for aimed shots and hip fire. The relay identifies the sender by seat. The host or simulation worker checks the victim's current life, report order, connected seats and damage bounds. It trusts the shooter’s contact without requiring a separate launch record. A modified client can fabricate hits with new serial numbers. It applies the contact through the game's multiplayer damage handler once, even if its own simulated bullet misses. The authority decides health, kills and score. Reports carry no guest addresses or replacement health totals.
 
 Play with trusted peers. The checks cannot prove where a modified client aimed or whether a shot went through cover. A delayed hit can arrive after the victim moves behind cover. A report for a previous life cannot damage a respawned player. Melee, splash damage, environmental hazards, offline splitscreen, legacy direct connections and forced lockstep retain their existing damage paths.
 

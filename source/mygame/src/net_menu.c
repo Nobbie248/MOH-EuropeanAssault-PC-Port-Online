@@ -214,7 +214,7 @@ static void discover(void)
         a.sin_port=htons(dedicated ? PARTY_PORT+1 : LAN_DISCOVERY_PORT);
         if (manual && check_address && InetPtonA(AF_INET,address,&a.sin_addr)==1) {
             sendto(discovery,query,sizeof query,0,(struct sockaddr*)&a,sizeof a);
-            if (!--check_address && !show_error) message="No status yet. Try Join Game";
+            if (!--check_address && !show_error) message="No status yet. Try Connect";
         }
 #ifndef LAN_TEST_LOOPBACK
         a.sin_addr.s_addr=htonl(INADDR_BROADCAST);
@@ -445,7 +445,7 @@ static void launch_server(void)
     server_process=pi.hProcess;
     started=GetTickCount();
     phase=STARTING;
-    message=lan_menu ? "Starting LAN game..." : "Starting dedicated server...";
+    message=lan_menu ? "Starting LAN game..." : "Starting Direct IP game...";
 }
 
 static void retry_join(int error)
@@ -633,7 +633,7 @@ int net_menu_command(const char *name)
         ReleaseSRWLockExclusive(&entry_lock);
         SecureZeroMemory(server_password,sizeof server_password);
         dedicated=!strcmp(name,"LANDedicated");
-        section=dedicated ? "DEDICATED" : !strcmp(name,"LANLocal") ? "LAN" : "ONLINE";
+        section=dedicated ? "DIRECT IP" : !strcmp(name,"LANLocal") ? "LAN" : "ONLINE";
         return 1;
     }
     if (!strcmp(name,"LANHost") || !strcmp(name,"LANJoin") ||
@@ -797,7 +797,7 @@ const char *net_menu_value(const char *key)
         }
     }
     if (!strcmp(key,"LANHints")) {
-        if (phase==WAIT_SEATS && lobby && lobby->occupied>=2) return lan_menu ? "Select Host Game again to start" : "Select Start Server again to play";
+        if (phase==WAIT_SEATS && lobby && lobby->occupied>=2) return "Select Start Game again to play";
         if (phase==WAIT_SEATS) return "Back to disconnect";
         if (lan_menu && local_server) return "Local network   /   2 to 4 players";
         if (phase!=IDLE) return "Back to cancel";
@@ -807,9 +807,9 @@ const char *net_menu_value(const char *key)
     }
     if (!strcmp(key,"LANHeading")) {
         if (section) return section;
-        if (lan_menu) return local_server ? "HOST LAN GAME" : "LAN GAMES";
-        if (dedicated) return local_server ? "HOST DEDICATED SERVER" : "DEDICATED SERVERS";
-        return hosting ? "HOST LAN GAME" : "LAN GAMES";
+        if (lan_menu) return local_server ? "HOST LAN GAME" : "JOIN LAN GAME";
+        if (dedicated) return local_server ? "HOST DIRECT IP GAME" : "JOIN DIRECT IP GAME";
+        return hosting ? "HOST LAN GAME" : "JOIN LAN GAME";
     }
     if (!strcmp(key,"LANAddress")) {
         if (lan_menu && local_server) return address;

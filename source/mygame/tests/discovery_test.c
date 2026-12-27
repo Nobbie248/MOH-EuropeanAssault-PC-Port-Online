@@ -140,7 +140,7 @@ int main(int argc,char **argv)
     net_menu_command("LANOnline");
     if (strcmp(net_menu_value("LANHeading"),"ONLINE")) return 2;
     net_menu_command(server ? "LANDedicated":"LANLocal");
-    if (strcmp(net_menu_value("LANHeading"),server?"DEDICATED":"LAN")) return 3;
+    if (strcmp(net_menu_value("LANHeading"),server?"DIRECT IP":"LAN")) return 3;
     if (launch) {
         net_menu_command("LANServerHost");
         if (!strstr(net_menu_value("LANStatus"),"TestPlayer")) return 4;
@@ -159,7 +159,7 @@ int main(int argc,char **argv)
             net_menu_frame();
             if (strstr(net_menu_value("LANStatus"),"Waiting for players")) {
                 net_menu_command("LANDedicated");
-                return strcmp(net_menu_value("LANHeading"),"DEDICATED")!=0;
+                return strcmp(net_menu_value("LANHeading"),"DIRECT IP")!=0;
             }
             Sleep(10);
         }

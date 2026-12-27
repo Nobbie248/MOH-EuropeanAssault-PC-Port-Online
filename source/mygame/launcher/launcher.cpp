@@ -2014,7 +2014,7 @@ static HANDLE g_setup;
 static bool OnlineMenusReady()
 {
     return Exists(g_dir+L"lan_menu.viv") && Exists(g_dir+L"lan_host\\leave.big") &&
-           Exists(g_dir+L"lan_host\\menu-v4.ready");
+           Exists(g_dir+L"lan_host\\menu-v5.ready");
 }
 static void PlayGame()
 {

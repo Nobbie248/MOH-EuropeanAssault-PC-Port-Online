@@ -19,14 +19,16 @@ The port includes **internet and LAN multiplayer**. Each player gets a full-scre
 
 | Connection | Host | Join |
 | --- | --- | --- |
-| LAN (2–4 players) | **Online → LAN → Host → Host Game** | **Online → LAN → Join**, then select the host or enter their LAN IPv4 address. |
-| Dedicated (2–4 players) | **Online → Dedicated → Host → Start Server** | **Online → Dedicated → Join**, then enter the server’s public IPv4 address when connecting over the internet. |
+| LAN (2–4 players) | **Online → LAN → Host Game → Start Game** | **Online → LAN → Join Game**, select the host or enter their LAN IPv4 address, then choose **Connect**. |
+| Direct IP (2–4 players) | **Online → Direct IP → Host Game → Start Game** | **Online → Direct IP → Join Game**, enter the server IPv4 address, then choose **Connect**. |
 
-LAN hosting starts a server in the background. With two or three players connected, select **Host Game** again to start. At four, setup begins automatically. LAN play requires no internet connection or port forwarding.
+LAN hosting starts a server in the background. With two or three players connected, select **Start Game** again to begin setup. At four, setup begins automatically. LAN play requires no internet connection or port forwarding.
 
-In-game Dedicated hosting opens four slots by default. Wait for friends or select **Start Server** again with two or three players to begin setup. A full lobby starts automatically. Use **Settings → Max players** to lower the limit. A standalone server still uses the Players setting in lan_server.ini.
+In-game Direct IP hosting opens four slots by default. Wait for friends or select **Start Game** again with two or three players to begin setup. A full lobby starts automatically. Use **Settings → Max players** to lower the limit.
 
-Automatic discovery only finds servers on your local network. For internet play, the dedicated server needs to be reachable on **UDP 27963** and **TCP 27962**.
+A **Dedicated Server** runs separately using `lan_server.exe` and the Players setting in `lan_server.ini`. Players connect through **Direct IP → Join Game**.
+
+Automatic discovery only finds servers on your local network. For internet play, the host or standalone server needs to be reachable on **UDP 27963** and **TCP 27962**.
 
 The host picks the map and rules. Each player chooses their own character. Press **Tab** or **Back/Select** on a controller to toggle the scoreboard. For local play on one PC, choose **Splitscreen**.
 
