@@ -192,12 +192,12 @@ def menu(apt, const):
     # Each page has its own timeline and explicit parent. Back never opens a socket.
     parents = {'Online':'Back','Local':'Online','Dedicated':'Online'}
     pages = {
-        'Online': [('LAN','Local'),('Dedicated','Dedicated')],
-        'Local': [('Host','Host'),('Join','Join')],
-        'Dedicated': [('Host','ServerHost'),('Join','ServerJoin')],
+        'Online': [('LAN','Local'),('Direct IP','Dedicated')],
+        'Local': [('Host Game','Host'),('Join Game','Join')],
+        'Dedicated': [('Host Game','ServerHost'),('Join Game','ServerJoin')],
     }
     for role in ('Host','Join','ServerHost','ServerJoin'):
-        pages[role] = [('Start Server' if role=='ServerHost' else 'Host Game' if role=='Host' else 'Join Game',
+        pages[role] = [('Start Game' if role.endswith('Host') else 'Connect',
                         'Start'+role),('Settings','Edit'+role)]
         parents[role] = 'Dedicated' if role.startswith('Server') else 'Local'
     for role in ('Host','Join','ServerHost','ServerJoin'):
